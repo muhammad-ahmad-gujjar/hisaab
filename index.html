@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ur-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mera Hisaab Kitaab</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0f6b4a">
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--ink:#17231d;--mut:#5d6b63;--line:#dbe2dd;--acc:#0f6b4a;--pos:#0f7a45;--neg:#b3362b;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root{--bg:#101612;--card:#18211c;--ink:#e8efea;--mut:#9aaba1;--line:#2b3831;--acc:#2f9e74;--pos:#5fd394;--neg:#ff8b7e}}
+:root[data-theme=dark]{--bg:#101612;--card:#18211c;--ink:#e8efea;--mut:#9aaba1;--line:#2b3831;--acc:#2f9e74;--pos:#5fd394;--neg:#ff8b7e}
+:root[data-theme=light]{--bg:#f4f6f3;--card:#fff;--ink:#17231d;--mut:#5d6b63;--line:#dbe2dd;--acc:#0f6b4a;--pos:#0f7a45;--neg:#b3362b}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 14px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px;min-width:0}
+h1{margin:0;font-size:1.6rem}h2{margin:0 0 10px;font-size:1.05rem}.mut{color:var(--mut);font-size:.9rem}
+input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px 11px;min-width:0}
+button{cursor:pointer}button.main{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}button:disabled{opacity:.5}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Mera Hisaab Kitaab</h1>
+<div class="mut" id="status" role="status">Load ho raha hai…</div>
+
+<style>[hidden]{display:none!important}#login form{grid-template-columns:1fr}#login button{width:100%}.who{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}.who span{min-width:0;overflow-wrap:anywhere}</style>
+<section class="card" id="login" hidden>
+<h2>Login karein</h2>
+<form id="auth" novalidate>
+<label>Email<input id="email" type="email" autocomplete="email"></label>
+<label>Password (kam az kam 8 huroof)<input id="pass" type="password" autocomplete="current-password"></label>
+<div class="mut">Naya account: 8 huroof, ek bara (A-Z), ek chhota (a-z) aur ek number (0-9).</div>
+<div class="neg" id="aerr" role="alert"></div>
+<button class="main">Login</button>
+<button type="button" id="signup">Naya account banayein</button>
+<button type="button" id="google">Google se login</button>
+<button type="button" id="forgot">Password bhool gaye?</button>
+</form>
+</section>
+<div id="app" hidden>
+<div class="who"><span class="mut" id="me"></span><button id="logout">Logout</button></div>
+
+<style>.sum{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.sum .card{margin:0}.sum .card b{display:block;font-size:1.4rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.sum .big{grid-column:1/-1}.sum .big b{font-size:2.2rem}</style>
+<section class="sum">
+<div class="card big"><span class="mut">Haath mein baqaya (ab tak)</span><b id="bal">Rs 0</b></div>
+<div class="card"><span class="mut">Aamdani</span><b class="pos" id="inc">Rs 0</b></div>
+<div class="card"><span class="mut">Kharcha</span><b class="neg" id="exp">Rs 0</b></div>
+<div class="card"><span class="mut">Udhaar lena hai</span><b class="pos" id="rec">Rs 0</b></div>
+<div class="card"><span class="mut">Udhaar dena hai</span><b class="neg" id="pay">Rs 0</b></div>
+</section>
+
+<style>form{display:grid;grid-template-columns:1fr 1fr;gap:10px}form label{display:grid;gap:4px;font-size:.85rem;color:var(--mut);min-width:0}form label>*{font-size:1rem;color:var(--ink);width:100%}form .wide{grid-column:1/-1}.btns{display:flex;gap:8px}.btns .main{flex:1}@media(max-width:460px){form{grid-template-columns:1fr}}</style>
+<section class="card">
+<h2 id="ftitle">Nayi entry</h2>
+<form id="form" novalidate>
+<label>Qisam<select id="type">
+<option value="expense">Kharcha</option><option value="income">Aamdani</option>
+<option value="given">Udhaar diya</option><option value="back">Udhaar wapas mila</option>
+<option value="taken">Udhaar liya</option><option value="repaid">Udhaar wapas kiya</option></select></label>
+<label>Raqam (Rs)<input id="amount" type="number" inputmode="decimal" min="0" step="any" placeholder="500"></label>
+<label id="nlabel">Tafseel<input id="note" maxlength="80" placeholder="Bijli ka bill"></label>
+<label>Tareekh<input id="date" type="date"></label>
+<div class="wide neg" id="err" role="alert"></div>
+<div class="wide btns"><button class="main" id="save" disabled>Mehfooz karein</button><button type="button" id="cancel" hidden>Cancel</button></div>
+</form>
+</section>
+
+<style>.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.row>div:first-child{min-width:0;overflow-wrap:anywhere}.row .r{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;font-variant-numeric:tabular-nums}.row button{padding:4px 9px;font-size:.85rem}.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.tools input{flex:1 1 140px}</style>
+<section class="card" id="pcard" hidden><h2>Udhaar: kis se kitna</h2><div id="people"></div></section>
+<section class="card">
+<h2>Tamam entries</h2>
+<div class="tools"><input type="month" id="month" aria-label="Mahina"><input type="search" id="q" placeholder="Talash karein" aria-label="Talash"><button id="all">Sab</button><button id="csv">Excel (CSV) download</button></div>
+<div class="mut" id="ftotal"></div>
+<div id="list"></div>
+</section>
+</div>
+</main>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,GoogleAuthProvider,signInWithPopup,signOut} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,collection,doc,setDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+// ===== YAHAN APNA FIREBASE CONFIG PASTE KAREIN =====
+const firebaseConfig = {
+  apiKey: "AIzaSyALvU3U8f9dFnXFk59HIWY-bdhQMfLTZ78",
+  authDomain: "mera-hisaab-c941f.firebaseapp.com",
+  projectId: "mera-hisaab-c941f",
+  appId: "1:914299939180:web:d0f51963202fa501586b49"
+};
+// ===================================================
+
+const $=id=>document.getElementById(id);
+const T={income:["Aamdani",1],expense:["Kharcha",-1],given:["Udhaar diya",-1],back:["Udhaar wapas mila",1],taken:["Udhaar liya",1],repaid:["Udhaar wapas kiya",-1]};
+const loan=t=>t!=="income"&&t!=="expense";
+const rs=n=>(n<0?"-":"")+"Rs "+Math.abs(n).toLocaleString("en-PK",{maximumFractionDigits:2});
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+let items=[],store=null,editing=null;
+$("date").value=today();
+
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function shown(){
+  const m=$("month").value,q=$("q").value.trim().toLowerCase();
+  return items.filter(x=>(!m||x.date.startsWith(m))&&(!q||(x.note+" "+T[x.type][0]).toLowerCase().includes(q)))
+    .sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);
+}
+function render(){
+  let bal=0,inc=0,exp=0;const p={};
+  for(const x of items){
+    bal+=T[x.type][1]*x.amount;
+    if(x.type==="income")inc+=x.amount;
+    if(x.type==="expense")exp+=x.amount;
+    if(loan(x.type)){
+      const k=x.note.trim().toLowerCase();
+      const o=p[k]||(p[k]={name:x.note.trim(),rec:0,pay:0});
+      if(x.type==="given")o.rec+=x.amount;if(x.type==="back")o.rec-=x.amount;
+      if(x.type==="taken")o.pay+=x.amount;if(x.type==="repaid")o.pay-=x.amount;
+    }
+  }
+  let rec=0,pay=0;const rows=[];
+  for(const o of Object.values(p)){
+    const net=Math.round((o.rec-o.pay)*100)/100;
+    if(!net)continue;
+    if(net>0)rec+=net;else pay-=net;
+    const r=el("div",null,"row");
+    r.append(el("div",o.name),el("div",(net>0?"Lene hain ":"Dene hain ")+rs(Math.abs(net)),net>0?"pos":"neg"));
+    rows.push(r);
+  }
+  $("bal").textContent=rs(bal);$("bal").className=bal<0?"neg":"";
+  $("inc").textContent=rs(inc);$("exp").textContent=rs(exp);
+  $("rec").textContent=rs(rec);$("pay").textContent=rs(pay);
+  $("people").replaceChildren(...rows);$("pcard").hidden=!rows.length;
+
+  const list=shown();
+  let i=0,e=0;for(const x of list){if(x.type==="income")i+=x.amount;if(x.type==="expense")e+=x.amount}
+  $("ftotal").textContent=list.length?`${list.length} entries · Aamdani ${rs(i)} · Kharcha ${rs(e)}`:"";
+  $("list").replaceChildren(...list.map(x=>{
+    const r=el("div",null,"row"),l=el("div"),a=el("div",null,"r");
+    l.append(el("div",x.note||T[x.type][0]),el("div",T[x.type][0]+" · "+x.date.split("-").reverse().join("-"),"mut"));
+    const s=T[x.type][1];
+    const ed=el("button","Badlein"),del=el("button","Mitayein");
+    ed.onclick=()=>edit(x);
+    del.onclick=async()=>{
+      if(del.dataset.sure){del.disabled=true;await run(()=>store.remove(x.id));if(editing===x.id)reset();del.disabled=false;return}
+      del.dataset.sure=1;del.textContent="Pakka mitayein?";del.className="neg";
+      setTimeout(()=>{delete del.dataset.sure;del.textContent="Mitayein";del.className=""},4000);
+    };
+    a.append(el("strong",(s>0?"+":"-")+rs(x.amount),s>0?"pos":"neg"),ed,del);
+    r.append(l,a);return r;
+  }));
+  if(!list.length)$("list").append(el("p",items.length?"Is talash mein koi entry nahi.":"Abhi koi entry nahi. Upar se pehli entry likhein.","mut"));
+}
+async function run(fn){
+  try{await fn();$("err").textContent="";return true}
+  catch(e){$("err").textContent="Mehfooz nahi ho saka. Internet check kar ke dobara koshish karein.";return false}
+}
+function labels(){
+  const l=loan($("type").value);
+  $("nlabel").firstChild.textContent=l?"Shakhs ka naam":"Tafseel";
+  $("note").placeholder=l?"Ali":"Bijli ka bill";
+}
+function edit(x){
+  editing=x.id;$("type").value=x.type;$("amount").value=x.amount;$("note").value=x.note;$("date").value=x.date;
+  labels();$("ftitle").textContent="Entry badlein";$("cancel").hidden=false;$("ftitle").scrollIntoView({behavior:"smooth"});
+}
+function reset(){
+  editing=null;$("amount").value="";$("note").value="";$("err").textContent="";
+  $("ftitle").textContent="Nayi entry";$("cancel").hidden=true;
+}
+$("form").onsubmit=async ev=>{
+  ev.preventDefault();
+  if(!store||$("save").disabled)return;
+  const type=$("type").value,amount=Number($("amount").value),note=$("note").value.trim(),date=$("date").value;
+  if(!(amount>0)){$("err").textContent="Sahi raqam likhein.";return}
+  if(loan(type)&&!note){$("err").textContent="Udhaar ke liye shakhs ka naam likhein.";return}
+  if(!date){$("err").textContent="Tareekh chunein.";return}
+  const old=items.find(x=>x.id===editing);
+  const id=editing||Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  $("save").disabled=true;
+  if(await run(()=>store.put(id,{type,amount,note,date,at:old?old.at:Date.now()})))reset();
+  $("save").disabled=false;
+};
+$("type").onchange=labels;$("type").addEventListener("input",labels);
+$("cancel").onclick=reset;
+$("month").oninput=render;$("q").oninput=render;
+$("all").onclick=()=>{$("month").value="";$("q").value="";render()};
+$("csv").onclick=async()=>{
+  const c=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+  const data="\ufeff"+["Tareekh,Qisam,Tafseel,Raqam",...shown().map(x=>[c(x.date),c(T[x.type][0]),c(x.note),x.amount].join(","))].join("\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([data],{type:"text/csv"}));a.download="hisaab.csv";a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+const clean=(id,d)=>d&&T[d.type]&&d.amount>0?{id,type:d.type,amount:+d.amount,note:String(d.note||""),date:String(d.date||""),at:+d.at||0}:null;
+
+const MSG={"auth/invalid-credential":"Email ya password ghalat hai.","auth/email-already-in-use":"Is email ka account pehle se hai. Login karein.","auth/weak-password":"Naye password mein kam az kam 8 huroof hon, jin mein ek bara (A-Z), ek chhota (a-z) aur ek number (0-9) ho.","auth/password-does-not-meet-requirements":"Naye password mein kam az kam 8 huroof hon, jin mein ek bara (A-Z), ek chhota (a-z) aur ek number (0-9) ho.","auth/invalid-email":"Sahi email likhein.","auth/missing-password":"Password likhein.","auth/missing-email":"Email likhein.","auth/popup-closed-by-user":"Google login band kar diya gaya.","auth/unauthorized-domain":"Yeh website Firebase ke Authorized domains mein shamil nahi.","auth/network-request-failed":"Internet check karein.","auth/too-many-requests":"Bohat koshishein ho gayin. Thori der baad try karein."};
+const missing=p=>[[p.length>=8,"kam az kam 8 huroof (abhi "+p.length+" hain)"],[/[A-Z]/.test(p),"ek bara harf (A-Z)"],[/[a-z]/.test(p),"ek chhota harf (a-z)"],[/[0-9]/.test(p),"ek number (0-9)"]].filter(r=>!r[0]).map(r=>r[1]);
+const need=p=>"Password mein yeh kami hai: "+missing(p).join(", ")+".";
+function start(){
+  const app=initializeApp(firebaseConfig),auth=getAuth(app);
+  const db=initializeFirestore(app,{localCache:persistentLocalCache()});
+  let stop=null;
+  const tryAuth=async fn=>{$("aerr").textContent="";try{await fn()}catch(e){$("aerr").textContent=MSG[e.code]||"Masla aa gaya ("+e.code+")."}};
+  const email=()=>$("email").value.trim(),pass=()=>$("pass").value;
+  $("auth").onsubmit=e=>{e.preventDefault();tryAuth(()=>signInWithEmailAndPassword(auth,email(),pass()))};
+  $("signup").onclick=()=>{
+    if(missing(pass()).length){$("aerr").textContent=need(pass());return}
+    tryAuth(()=>createUserWithEmailAndPassword(auth,email(),pass()));
+  };
+  $("google").onclick=()=>tryAuth(()=>signInWithPopup(auth,new GoogleAuthProvider()));
+  $("forgot").onclick=()=>tryAuth(async()=>{
+    if(!email())throw{code:"auth/missing-email"};
+    await sendPasswordResetEmail(auth,email());
+    $("aerr").textContent="Agar is email ka account hai to reset link bhej diya gaya hai. Spam folder bhi dekhein.";
+  });
+  $("logout").onclick=()=>signOut(auth);
+  onAuthStateChanged(auth,u=>{
+    if(stop){stop();stop=null}
+    items=[];store=null;reset();$("save").disabled=true;$("month").value="";$("q").value="";render();
+    $("login").hidden=!!u;$("app").hidden=!u;$("pass").value="";$("aerr").textContent="";
+    if(!u){$("status").textContent="Apna hisaab dekhne ke liye login karein.";return}
+    $("me").textContent=u.email||u.displayName||"";$("status").textContent="Data load ho raha hai…";
+    const col=collection(db,"users",u.uid,"entries");
+    const fail=()=>{$("err").textContent="Server par mehfooz nahi ho saka. Firebase ke rules check karein."};
+    store={put:async(id,d)=>{setDoc(doc(col,id),d).catch(fail)},remove:async id=>{deleteDoc(doc(col,id)).catch(fail)}};
+    stop=onSnapshot(col,s=>{
+      items=s.docs.map(d=>clean(d.id,d.data())).filter(Boolean);
+      $("status").textContent="";$("save").disabled=false;render();
+    },()=>{$("status").textContent="Data load nahi ho saka. Firebase ke rules check karein."});
+  });
+}
+if(firebaseConfig.apiKey==="PASTE_HERE")$("status").textContent="Setup baqi hai: is file mein apna Firebase config paste karein.";
+else start();
+</script>
+</body>
+</html>
